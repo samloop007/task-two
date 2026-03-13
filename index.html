@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Woven - Craft Inventory Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg-primary: #F5F5E9; /* Cream */
+            --sidebar-bg: #1F2822; /* Dark Green */
+            --card-pink: #F1CEC9;  /* Pink */
+            --card-yellow: #EBDB84; /* Yellow */
+            --card-green: #D0D9A0; /* Sage Green */
+            --card-blue: #D1D9E7;  /* Soft Blue */
+            --text-main: #1F2822;
+            --text-sidebar: #CBD5E0;
+            --text-sidebar-active: #F1CEC9;
+            --white: #FFFFFF;
+            --black: #000000;
+            --radius-lg: 32px;
+            --radius-md: 20px;
+            --radius-sm: 12px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #121412;
+            --sidebar-bg: #0A0D0A;
+            --card-pink: #2D2423;
+            --card-yellow: #2D2B1A;
+            --card-green: #23281A;
+            --card-blue: #1E232D;
+            --text-main: #F5F5E9;
+            --text-sidebar: #6B7280;
+            --text-sidebar-active: #F4CFC9;
+            --white: #1A1D1A;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            transition: var(--transition);
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 260px;
+            background-color: var(--sidebar-bg);
+            margin: 20px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            flex-direction: column;
+            padding: 40px 24px;
+            position: sticky;
+            top: 20px;
+            height: calc(100vh - 40px);
+            z-index: 100;
+            transition: var(--transition);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 60px;
+        }
+
+        .logo {
+            font-size: 40px;
+            font-weight: 800;
+            color: var(--white);
+            letter-spacing: -2px;
+        }
+
+        .back-btn {
+            width: 32px;
+            height: 32px;
+            background: #2D362F;
+            border: none;
+            border-radius: 50%;
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .nav-menu {
+            list-style: none;
+            flex-grow: 1;
+        }
+
+        .nav-item {
+            margin-bottom: 8px;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-sidebar);
+            font-size: 17px;
+            font-weight: 500;
+            padding: 12px 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: var(--transition);
+        }
+
+        .nav-link:hover {
+            color: var(--white);
+        }
+
+        .nav-link.active {
+            color: #F4CFC9; /* Pinkish color from img */
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 24px;
+        }
+
+        .quick-stats-title {
+            color: var(--white);
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .stat-line {
+            display: flex;
+            justify-content: space-between;
+            color: #717171;
+            margin-bottom: 12px;
+            font-size: 15px;
+        }
+
+        .stat-line span:last-child {
+            color: var(--white);
+            font-weight: 600;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex-grow: 1;
+            padding: var(--main-padding, 20px);
+            max-width: 1440px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        :root {
+            --main-padding: clamp(20px, 4vw, 60px);
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .header-title h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .header-title p {
+            color: #7C7C7C;
+            font-size: 16px;
+        }
+
+        .add-item-btn {
+            background-color: #1F2822;
+            color: var(--white);
+            border: none;
+            padding: 14px 28px;
+            border-radius: 100px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .add-item-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .add-item-btn .btn-icon {
+            display: none;
+        }
+
+        /* Grid Layout */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        @media (min-width: 1200px) {
+            .dashboard-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .stat-card {
+            border-radius: 32px;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            min-height: 200px;
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.05);
+        }
+
+        .card-1 {
+            grid-column: span 2;
+            grid-row: 1;
+            background-color: var(--card-pink);
+        }
+
+        .card-2 {
+            grid-column: span 2;
+            grid-row: 1;
+            background-color: var(--card-yellow);
+        }
+
+        .side-1 {
+            grid-column: 4;
+            grid-row: 2;
+            background-color: var(--card-blue);
+            min-height: auto;
+            height: auto;
+            padding: 32px;
+        }
+
+        .stat-card .label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #1F2822; /* Darker label */
+            opacity: 0.8;
+            margin-bottom: 24px;
+        }
+
+        .stat-card .value {
+            font-size: 64px;
+            font-weight: 800;
+            letter-spacing: -3px;
+            color: #1F2822;
+            line-height: 1;
+        }
+
+        /* Recently Added Panel */
+        .main-panel {
+            grid-column: 1 / span 3;
+            grid-row: 2 / span 2;
+            background-color: var(--card-green);
+            border-radius: 32px;
+            padding: 40px;
+            transition: var(--transition);
+        }
+
+        .main-panel:hover {
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.03);
+        }
+
+        .panel-header {
+            margin-bottom: 24px;
+        }
+
+        .panel-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1F2822;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px 0 24px;
+            font-size: 13px;
+            font-weight: 700;
+            color: rgba(31, 40, 31, 0.3); /* Soft grey all-caps */
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        td {
+            padding: 12px 0;
+        }
+
+        .item-info .name {
+            font-weight: 700;
+            font-size: 16px;
+            display: block;
+            color: #1F2822;
+            margin-bottom: 2px;
+        }
+
+        .item-info .sku {
+            font-size: 12px;
+            font-weight: 500;
+            color: rgba(31, 40, 34, 0.4);
+        }
+
+        .tag {
+            background: rgba(31, 40, 34, 0.08); /* Pill background */
+            padding: 8px 16px;
+            border-radius: 100px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #1F2822;
+            display: inline-block;
+        }
+
+        /* Right Side Widgets */
+        .side-widgets {
+            grid-column: 4;
+            grid-row: 3;
+            padding-top: 8px;
+        }
+
+        .side-widget h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 32px;
+            color: #1F2822;
+        }
+
+        .stock-alert-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding: 4px;
+        }
+
+        .alert-info .alert-name {
+            font-weight: 700;
+            font-size: 15px;
+            color: #1F2822;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .alert-info .alert-count {
+            font-size: 13px;
+            font-weight: 500;
+            color: rgba(31, 40, 34, 0.4);
+        }
+
+        .action-btn {
+            background: #1F2822;
+            color: var(--white);
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .action-btn:hover {
+            transform: scale(1.1);
+            background: #000;
+        }
+
+        /* Inventory Search & Filter */
+        .inventory-controls {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 40px;
+            align-items: center;
+        }
+
+        .search-wrapper {
+            flex: 1;
+            position: relative;
+        }
+
+        .search-wrapper i {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(31, 40, 34, 0.4);
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 18px 24px 18px 60px;
+            background: rgba(31, 40, 34, 0.08);
+            border: none;
+            border-radius: 100px;
+            font-size: 18px;
+            font-weight: 500;
+            color: var(--text-main);
+            outline: none;
+        }
+
+        .filter-select {
+            padding: 18px 24px;
+            background: rgba(31, 40, 34, 0.08);
+            border: none;
+            border-radius: 100px;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-main);
+            cursor: pointer;
+            min-width: 180px;
+            outline: none;
+        }
+
+        /* Inventory Card Grid */
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        .inventory-card {
+            background-color: var(--card-green);
+            border-radius: 24px;
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            position: relative;
+            transition: var(--transition);
+        }
+
+        .inventory-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(31, 40, 34, 0.08);
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-category {
+            font-size: 12px;
+            color: rgba(31, 40, 34, 0.4);
+            font-weight: 600;
+            background: rgba(0, 0, 0, 0.05);
+            padding: 6px 12px;
+            border-radius: 100px;
+        }
+
+        .card-stock-badge {
+            background: #1F2822;
+            color: var(--white);
+            padding: 6px 12px;
+            border-radius: 100px;
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .inventory-card .name {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1F2822;
+            line-height: 1.2;
+        }
+
+        .inventory-card .sku {
+            font-size: 13px;
+            color: rgba(31, 40, 34, 0.4);
+            font-weight: 600;
+            margin-top: -12px;
+        }
+
+        .inventory-card .description {
+            font-size: 14px;
+            color: rgba(31, 40, 34, 0.7);
+            line-height: 1.5;
+            min-height: 42px;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-top: auto;
+        }
+
+        .inventory-card .price {
+            font-size: 24px;
+            font-weight: 800;
+            color: #1F2822;
+        }
+
+        .edit-icon-btn {
+            background: none;
+            border: none;
+            color: rgba(31, 40, 34, 0.25);
+            cursor: pointer;
+            padding: 0;
+            transition: var(--transition);
+        }
+
+        .edit-icon-btn:hover {
+            color: #1F2822;
+        }
+
+        /* Categories Grid */
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 24px;
+        }
+
+        .category-card {
+            background-color: var(--card-blue);
+            border-radius: 32px;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            position: relative;
+            transition: var(--transition);
+        }
+
+        .category-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .category-card h3 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1F2822;
+            margin: 0;
+        }
+
+        .category-card .category-desc {
+            font-size: 15px;
+            color: rgba(31, 40, 31, 0.6);
+            font-weight: 500;
+            margin-bottom: 24px;
+        }
+
+        .category-item-count {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1F2822;
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 32px;
+            right: 32px;
+            background: none;
+            border: none;
+            color: rgba(31, 40, 34, 0.2);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .delete-btn:hover {
+            color: #BA1A1A;
+        }
+
+        @media (max-width: 900px) {
+            .categories-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .category-card {
+                padding: 32px;
+                gap: 12px;
+            }
+
+            .category-card h3 {
+                margin-top: 40px;
+                font-size: 24px;
+            }
+
+            .delete-btn {
+                right: auto;
+                left: 32px;
+                top: 32px;
+            }
+
+            .category-card .item-count {
+                font-size: 28px;
+            }
+        }
+
+        /* Mobile Top Bar */
+        .mobile-top-bar {
+            display: none;
+            background: var(--sidebar-bg);
+            height: 80px;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        .mobile-top-bar .logo {
+            font-size: 36px;
+            color: var(--white);
+            font-weight: 800;
+            letter-spacing: -2px;
+        }
+
+        .mobile-chevron {
+            position: absolute;
+            bottom: -16px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 40px;
+            background: var(--sidebar-bg);
+            border: 4px solid var(--bg-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .btn-icon {
+            display: none;
+        }
+
+        /* Mobile Responsive Adjustments */
+        @media (max-width: 1024px) {
+            .sidebar { display: none; }
+            .mobile-top-bar { display: flex; }
+            body { flex-direction: column; }
+            
+            .main-content {
+                padding: 24px;
+                padding-top: 10px;
+            }
+
+            header {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 32px;
+            }
+
+            .add-item-btn {
+                width: 48px;
+                height: 48px;
+                padding: 0;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: #1F2822;
+            }
+
+            .add-item-btn .btn-text { display: none; }
+            .add-item-btn .btn-icon { display: block; width: 20px; height: 20px; }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .card-1, .card-2, .side-1, .side-widgets, .main-panel {
+                grid-column: span 1;
+                grid-row: auto;
+            }
+
+            .stat-card {
+                min-height: 140px;
+                padding: 32px;
+            }
+
+            .stat-card .value {
+                font-size: 48px;
+            }
+
+            .inventory-controls {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .search-input, .filter-select {
+                width: 100%;
+                font-size: 16px;
+            }
+
+            .mobile-item-card {
+                padding: 24px 0;
+                border-bottom: 1px solid rgba(0,0,0,0.05);
+            }
+
+            .mobile-item-card .name {
+                font-size: 18px;
+                font-weight: 700;
+                color: #1F2822;
+                margin-bottom: 4px;
+            }
+
+            .mobile-item-card .sku {
+                font-size: 12px;
+                color: rgba(31, 40, 34, 0.4);
+                display: block;
+                margin-bottom: 8px;
+            }
+
+            .mobile-meta-line {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                font-size: 14px;
+            }
+
+            .mobile-price-stock {
+                color: #1F2822;
+                font-weight: 500;
+            }
+        }
+
+        /* Modal scroll fix for small screens */
+        .modal {
+            padding: 20px;
+            overflow-y: auto;
+        }
+        .modal-content {
+            margin: auto;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        /* Modal Styles */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-content {
+            background: var(--bg-primary);
+            padding: 40px;
+            border-radius: var(--radius-lg);
+            width: 450px;
+            max-width: 90%;
+            position: relative;
+        }
+
+        .modal-header {
+            margin-bottom: 24px;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid rgba(0, 0, 0, 0.1);
+            border-radius: var(--radius-sm);
+            font-size: 16px;
+            background: var(--white);
+            color: var(--text-main);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--sidebar-bg);
+            color: var(--white);
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        /* Dark Mode Toggle */
+        .theme-toggle {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            background: var(--sidebar-bg);
+            color: var(--white);
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+        }
+
+        /* Responsive Mobile */
+        @media (max-width: 1024px) {
+            body {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: auto;
+                height: auto;
+                position: relative;
+                top: 0;
+                margin: 20px;
+            }
+
+            .main-content {
+                padding: 20px;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .top-cards {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .top-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-card .value {
+                font-size: 42px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Mobile Header -->
+    <div class="mobile-top-bar">
+        <span class="logo">woven</span>
+        <button class="mobile-chevron"><i data-lucide="chevron-down" size="24"></i></button>
+    </div>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="logo-container">
+            <span class="logo">woven</span>
+            <button class="back-btn"><i data-lucide="chevron-left" size="18"></i></button>
+        </div>
+        <nav class="nav-menu">
+            <li class="nav-item">
+                <a href="#" class="nav-link active" onclick="switchView('dashboard', event)">
+                    Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link" onclick="switchView('inventory', event)">
+                    Inventory
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link" onclick="switchView('categories', event)">
+                    Categories
+                </a>
+            </li>
+        </nav>
+        <div class="sidebar-footer">
+            <h3 class="quick-stats-title">Quick Stats</h3>
+            <div class="stat-line">
+                <span>Total Items</span>
+                <span id="stat-total-items">0</span>
+            </div>
+            <div class="stat-line">
+                <span>Categories</span>
+                <span id="stat-total-categories">0</span>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header>
+            <div class="header-title">
+                <h1 id="view-title">Dashboard</h1>
+                <p id="view-subtitle">Overview of your craft business</p>
+            </div>
+            <button class="add-item-btn" id="openModal">
+                <span class="btn-text">Add Item</span>
+                <i data-lucide="plus" class="btn-icon"></i>
+            </button>
+        </header>
+
+        <!-- Dashboard View -->
+        <div id="dashboardView">
+            <div class="dashboard-grid">
+                <div class="stat-card card-1">
+                    <span class="label">Total Inventory Value</span>
+                    <span class="value" id="val-total-value">$0.00</span>
+                </div>
+                <div class="stat-card card-2">
+                    <span class="label">Total Units in Stock</span>
+                    <span class="value" id="val-total-stock">0</span>
+                </div>
+                <div class="stat-card side-1">
+                    <span class="label">Categories</span>
+                    <span class="value" id="val-categories-count">0</span>
+                </div>
+
+                <section class="main-panel">
+                    <div class="panel-header">
+                        <h2>Recently Added</h2>
+                    </div>
+                    <div class="table-container">
+                        <table id="desktopTable">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Category</th>
+                                    <th>Price</th>
+                                    <th>Stock</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inventoryTable">
+                                <!-- Table rows will be dynamic -->
+                            </tbody>
+                        </table>
+                        <div id="itemMobileList"></div>
+                    </div>
+                </section>
+
+                <aside class="side-widgets">
+                    <div class="side-widget">
+                        <h3>Low Stock Alert</h3>
+                        <ul class="stock-alert-list" id="stockAlerts">
+                            <!-- Alerts will be dynamic -->
+                        </ul>
+                    </div>
+                </aside>
+            </div>
+        </div>
+
+        <!-- Inventory View -->
+        <div id="inventoryView" style="display: none;">
+            <div class="inventory-controls">
+                <div class="search-wrapper">
+                    <i data-lucide="search"></i>
+                    <input type="text" class="search-input" id="inventorySearch" placeholder="Search">
+                </div>
+                <select class="filter-select" id="categoryFilter">
+                    <option value="All">All Categories</option>
+                    <option value="Weaving & Textiles">Weaving & Textiles</option>
+                    <option value="Ceramics">Ceramics</option>
+                    <option value="Woodworking">Woodworking</option>
+                    <option value="Jewelry">Jewelry</option>
+                </select>
+            </div>
+            <div class="inventory-grid" id="fullInventoryGrid">
+                <!-- Inventory cards will be dynamic -->
+            </div>
+        </div>
+
+        <!-- Categories View -->
+        <div id="categoriesView" style="display: none;">
+            <div class="categories-grid" id="categoriesContainer">
+                <!-- Category cards will be dynamic -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal -->
+    <div class="modal" id="addItemModal">
+        <div class="modal-content">
+            <button class="close-btn" id="closeModal">
+                <i data-lucide="x"></i>
+            </button>
+            <div class="modal-header">
+                <h2>Add New Item</h2>
+            </div>
+            <form id="addItemForm">
+                <div class="form-group">
+                    <label>Item Name</label>
+                    <input type="text" id="itemName" required placeholder="e.g. Stoneware Mug">
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="itemCategory" required>
+                        <option value="Weaving & Textiles">Weaving & Textiles</option>
+                        <option value="Ceramics">Ceramics</option>
+                        <option value="Woodworking">Woodworking</option>
+                        <option value="Jewelry">Jewelry</option>
+                    </select>
+                </div>
+                <div class="form-row" style="display: flex; gap: 12px;">
+                    <div class="form-group" style="flex: 1;">
+                        <label>Price ($)</label>
+                        <input type="number" id="itemPrice" required step="0.01">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>Stock</label>
+                        <input type="number" id="itemStock" required>
+                    </div>
+                </div>
+                <button type="submit" class="submit-btn" style="margin-top: 20px;">Save Item</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Theme toggle button removed -->
+
+    <script>
+        lucide.createIcons();
+
+        // Initial Data
+        const initialData = [
+            { id: 1, name: 'Handwoven Market Basket', sku: 'WB-001', category: 'Weaving & Textiles', price: 45, stock: 8, description: 'Natural reed basket with leather handles' },
+            { id: 2, name: 'Macrame Wall Hanging', sku: 'WB-205', category: 'Weaving & Textiles', price: 85, stock: 8, description: 'Large statement piece in natural cotton' },
+            { id: 3, name: 'Speckled Ramiken Set', sku: 'CE-089', category: 'Ceramics', price: 32, stock: 8, description: 'Set of 4 small bowls for spices' },
+            { id: 4, name: 'Oak Serving Board', sku: 'WD-044', category: 'Woodworking', price: 65, stock: 2, description: 'Live edge charcuterie board with mineral oil finish' },
+            { id: 5, name: 'Stoneware Coffee Mug', sku: 'CE-102', category: 'Ceramics', price: 20, stock: 4, description: 'Glazed in deep ocean blue' },
+            { id: 6, name: 'Brass Drop Earrings', sku: 'JW-012', category: 'Jewelry', price: 50, stock: 22, description: 'Minimalist geometric design' }
+        ];
+
+        let inventory = JSON.parse(localStorage.getItem('woven_inventory')) || initialData;
+        let currentView = 'dashboard';
+        let editingId = null;
+
+        function saveInventory() {
+            localStorage.setItem('woven_inventory', JSON.stringify(inventory));
+            renderAll();
+        }
+
+        // View Switching
+        function switchView(view, event) {
+            if (event) event.preventDefault();
+            currentView = view;
+
+            // UI Toggle
+            document.getElementById('dashboardView').style.display = view === 'dashboard' ? 'block' : 'none';
+            document.getElementById('inventoryView').style.display = view === 'inventory' ? 'block' : 'none';
+            document.getElementById('categoriesView').style.display = view === 'categories' ? 'block' : 'none';
+
+            // Header Text
+            const title = document.getElementById('view-title');
+            const subtitle = document.getElementById('view-subtitle');
+
+            if (view === 'dashboard') {
+                title.textContent = 'Dashboard';
+                subtitle.textContent = 'Overview of your craft business';
+            } else if (view === 'inventory') {
+                title.textContent = 'Inventory';
+                subtitle.textContent = 'Manage your handmade crafts';
+            } else if (view === 'categories') {
+                title.textContent = 'Categories';
+                subtitle.textContent = 'Organize your product types';
+            }
+
+            // Navigation Links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                const linkView = link.getAttribute('onclick').match(/'([^']+)'/)[1];
+                link.classList.toggle('active', linkView === view);
+            });
+
+            renderAll();
+        }
+
+        function renderAll() {
+            renderSidebarStats();
+            if (currentView === 'dashboard') renderDashboard();
+            else if (currentView === 'inventory') renderInventory();
+            else if (currentView === 'categories') renderCategories();
+        }
+
+        function renderSidebarStats() {
+            const categories = [...new Set(inventory.map(item => item.category))];
+            document.getElementById('stat-total-items').textContent = inventory.length;
+            document.getElementById('stat-total-categories').textContent = categories.length;
+        }
+
+        function renderDashboard() {
+            const table = document.getElementById('inventoryTable');
+            const mobileList = document.getElementById('itemMobileList');
+            const alerts = document.getElementById('stockAlerts');
+
+            // Stats
+            const totalValue = inventory.reduce((sum, item) => sum + (item.price * item.stock), 0);
+            const totalStock = inventory.reduce((sum, item) => sum + parseInt(item.stock), 0);
+            const categoriesCount = [...new Set(inventory.map(item => item.category))].length;
+
+            document.getElementById('val-total-value').textContent = `$${totalValue.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+            document.getElementById('val-total-stock').textContent = totalStock;
+            document.getElementById('val-categories-count').textContent = categoriesCount;
+
+            const recentItems = inventory.slice(-4).reverse();
+
+            // Decision: Table or Mobile Card View
+            const isMobile = window.innerWidth <= 900;
+
+            if (isMobile) {
+                document.getElementById('desktopTable').style.display = 'none';
+                mobileList.innerHTML = recentItems.map(item => `
+                    <div class="mobile-item-card">
+                        <span class="name">${item.name}</span>
+                        <span class="sku">SKU: ${item.sku}</span>
+                        <div class="mobile-meta-line">
+                            <span class="tag">${item.category}</span>
+                            <span class="mobile-price-stock">Price: $${item.price} | Stock: ${item.stock}</span>
+                        </div>
+                    </div>
+                `).join('');
+                mobileList.style.display = 'block';
+            } else {
+                document.getElementById('desktopTable').style.display = 'table';
+                mobileList.style.display = 'none';
+                table.innerHTML = recentItems.map(item => `
+                    <tr>
+                        <td>
+                            <div class="item-info">
+                                <span class="name">${item.name}</span>
+                                <span class="sku">${item.sku}</span>
+                            </div>
+                        </td>
+                        <td><span class="tag">${item.category}</span></td>
+                        <td>$${item.price}</td>
+                        <td>${item.stock}</td>
+                    </tr>
+                `).join('');
+            }
+
+            // Render Alerts (Stock < 10)
+            const lowStockItems = inventory.filter(item => item.stock < 10);
+            alerts.innerHTML = lowStockItems.length ? lowStockItems.map(item => `
+                <li class="stock-alert-item">
+                    <div class="alert-info">
+                        <span class="alert-name">${item.name}</span>
+                        <span class="alert-count">Only ${item.stock} in stock</span>
+                    </div>
+                    <button class="action-btn" onclick="increaseStock(${item.id})"><i data-lucide="upload" size="18"></i></button>
+                </li>
+            `).join('') : '<li class="stat-line">No low stock alerts</li>';
+
+            lucide.createIcons();
+        }
+
+        function renderInventory() {
+            const grid = document.getElementById('fullInventoryGrid');
+            const search = document.getElementById('inventorySearch').value.toLowerCase();
+            const category = document.getElementById('categoryFilter').value;
+
+            const filtered = inventory.filter(item => {
+                const matchesSearch = item.name.toLowerCase().includes(search) || item.sku.toLowerCase().includes(search);
+                const matchesCategory = category === 'All' || item.category === category;
+                return matchesSearch && matchesCategory;
+            });
+
+            grid.innerHTML = filtered.length ? filtered.map(item => `
+                <div class="inventory-card">
+                    <div class="card-top">
+                        <span class="card-category">${item.category}</span>
+                        <div class="card-stock-badge">
+                            <i data-lucide="box" size="14"></i>
+                            ${item.stock}
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <h3 class="name">${item.name}</h3>
+                        <span class="sku">SKU: ${item.sku}</span>
+                    </div>
+                    <p class="description">${item.description || "Handcrafted with precision."}</p>
+                    <div class="card-footer">
+                        <span class="price">$${parseFloat(item.price).toFixed(2)}</span>
+                        <button class="edit-icon-btn" onclick="editItem(${item.id})"><i data-lucide="edit-3" size="20"></i></button>
+                    </div>
+                </div>
+            `).join('') : '<p style="grid-column: 1/-1; text-align: center; padding: 40px; color: rgba(0,0,0,0.4);">No items found matching your search.</p>';
+
+            lucide.createIcons();
+        }
+
+        function renderCategories() {
+            const container = document.getElementById('categoriesContainer');
+            const predefinedCategories = [
+                { name: 'Weaving & Textiles', desc: 'Handwoven baskets, blankets, and tapestries' },
+                { name: 'Ceramics', desc: 'Pottery, mugs, and decorative clay art' },
+                { name: 'Woodworking', desc: 'Carved wooden spoons, bowls, and furniture' },
+                { name: 'Jewelry', desc: 'Handmade rings, necklaces, and bracelets' }
+            ];
+
+            container.innerHTML = predefinedCategories.map(cat => {
+                const count = inventory.filter(item => item.category === cat.name).length;
+                return `
+                    <div class="category-card">
+                        <button class="delete-btn" onclick="clearCategory('${cat.name}')"><i data-lucide="trash-2" size="20"></i></button>
+                        <h3>${cat.name}</h3>
+                        <p class="category-desc">${cat.desc}</p>
+                        <span class="category-item-count">${count} items</span>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // Actions
+        function increaseStock(id) {
+            const item = inventory.find(i => i.id === id);
+            if (item) {
+                item.stock = parseInt(item.stock) + 5;
+                saveInventory();
+            }
+        }
+
+        function deleteItem(id) {
+            if (confirm("Are you sure you want to remove this item from your inventory?")) {
+                inventory = inventory.filter(item => item.id !== id);
+                saveInventory();
+            }
+        }
+
+        function clearCategory(name) {
+            if (confirm(`Remove all items from "${name}"? This action cannot be undone.`)) {
+                inventory = inventory.filter(item => item.category !== name);
+                saveInventory();
+            }
+        }
+
+        function editItem(id) {
+            const item = inventory.find(i => i.id === id);
+            if (!item) return;
+
+            editingId = id;
+            document.getElementById('itemName').value = item.name;
+            document.getElementById('itemCategory').value = item.category;
+            document.getElementById('itemPrice').value = item.price;
+            document.getElementById('itemStock').value = item.stock;
+
+            document.querySelector('.modal-header h2').textContent = "Edit Item";
+            modal.style.display = 'flex';
+        }
+
+        // Listeners for Search/Filter
+        document.getElementById('inventorySearch').addEventListener('input', renderInventory);
+        document.getElementById('categoryFilter').addEventListener('change', renderInventory);
+
+        // Modal Controls
+        const modal = document.getElementById('addItemModal');
+        document.getElementById('openModal').onclick = () => {
+            editingId = null; // Reset editing state
+            document.querySelector('.modal-header h2').textContent = "Add New Item";
+            document.getElementById('addItemForm').reset();
+            modal.style.display = 'flex';
+        }
+        document.getElementById('closeModal').onclick = () => modal.style.display = 'none';
+        window.onclick = (e) => { if (e.target == modal) modal.style.display = 'none'; }
+
+        // Form Submit
+        document.getElementById('addItemForm').onsubmit = (e) => {
+            e.preventDefault();
+
+            const itemData = {
+                name: document.getElementById('itemName').value,
+                category: document.getElementById('itemCategory').value,
+                price: parseFloat(document.getElementById('itemPrice').value),
+                stock: parseInt(document.getElementById('itemStock').value),
+                sku: editingId ? inventory.find(i => i.id === editingId).sku : `SKU-${Math.floor(1000 + Math.random() * 9000)}`,
+                description: editingId ? inventory.find(i => i.id === editingId).description : "New artisan craft."
+            };
+
+            if (editingId) {
+                const index = inventory.findIndex(i => i.id === editingId);
+                inventory[index] = { ...inventory[index], ...itemData };
+                editingId = null;
+            } else {
+                inventory.push({ id: Date.now(), ...itemData });
+            }
+
+            saveInventory();
+            modal.style.display = 'none';
+            e.target.reset();
+            document.querySelector('.modal-header h2').textContent = "Add New Item";
+        };
+
+        // Initial Render
+
+        // Initial Render
+        renderAll();
+        window.addEventListener('resize', renderAll);
+    </script>
+</body>
+
+</html>
